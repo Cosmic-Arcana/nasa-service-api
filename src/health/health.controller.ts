@@ -1,5 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
-import { MessagePattern } from '@nestjs/microservices';
+import { MessagePattern, Payload } from '@nestjs/microservices';
 import {
   HealthCheck,
   HealthCheckResult,
@@ -7,6 +7,7 @@ import {
   MemoryHealthIndicator,
 } from '@nestjs/terminus';
 import { NASA_MESSAGE_PATTERNS } from '../common/messaging/message-patterns';
+import { HealthCheckRpcDto } from '@cosmic-arcana/contracts';
 
 const HEAP_LIMIT_BYTES = 512 * 1024 * 1024;
 
@@ -32,7 +33,7 @@ export class HealthController {
   }
 
   @MessagePattern(NASA_MESSAGE_PATTERNS.health)
-  checkOverTcp(): { status: string } {
+  checkOverTcp(@Payload() _payload: HealthCheckRpcDto): { status: string } {
     return { status: 'ok' };
   }
 }
