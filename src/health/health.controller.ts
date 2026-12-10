@@ -1,5 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
-import { MessagePattern } from '@nestjs/microservices';
+import { MessagePattern, Payload } from '@nestjs/microservices';
 import {
   HealthCheck,
   HealthCheckResult,
@@ -7,6 +7,7 @@ import {
   MemoryHealthIndicator,
 } from '@nestjs/terminus';
 import { NASA_MESSAGE_PATTERNS } from '../common/messaging/message-patterns';
+import { HealthCheckRpcDto } from '@cosmic-arcana/contracts';
 
 const HEAP_LIMIT_BYTES = 512 * 1024 * 1024;
 
@@ -26,13 +27,12 @@ export class HealthController {
   @Get('ready')
   @HealthCheck()
   ready(): Promise<HealthCheckResult> {
-    return this.health.check([
-      () => this.memory.checkHeap('memory_heap', HEAP_LIMIT_BYTES),
-    ]);
+    return this.health.check([() => this.memory.checkHeap('memory_heap', HEAP_LIMIT_BYTES)]);
   }
 
   @MessagePattern(NASA_MESSAGE_PATTERNS.health)
-  checkOverTcp(): { status: string } {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the payload is declared so the global pipe validates it
+  checkOverTcp(@Payload() _payload: HealthCheckRpcDto): { status: string } {
     return { status: 'ok' };
   }
 }

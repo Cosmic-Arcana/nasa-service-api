@@ -1,14 +1,9 @@
-import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
-import { APP_INTERCEPTOR } from '@nestjs/core';
+import { Module, ValidationPipe } from '@nestjs/common';
+import { APP_PIPE } from '@nestjs/core';
+import { RPC_CONTEXT_INTERCEPTORS } from '@cosmic-arcana/sdk';
 import { ConfigModule } from '@nestjs/config';
 import { configuration } from './config/configuration';
 import { validationSchema } from './config/validation.schema';
-import { CommonModule } from './common/common.module';
-import { CorrelationMiddleware } from './common/correlation/correlation.middleware';
-import { CorrelationInterceptor } from './common/correlation/correlation.interceptor';
-import { IdempotencyMiddleware } from './common/idempotency/idempotency.middleware';
-import { IdempotencyInterceptor } from './common/idempotency/idempotency.interceptor';
-import { LoggingInterceptor } from './common/logging/logging.interceptor';
 import { HealthModule } from './health/health.module';
 
 @Module({
@@ -18,20 +13,20 @@ import { HealthModule } from './health/health.module';
       cache: true,
       load: [configuration],
       validationSchema,
-      validationOptions: { abortEarly: false, allowUnknown: true },
+      validationOptions: { libraryOptions: { abortEarly: false, allowUnknown: true } },
     }),
-    CommonModule,
     HealthModule,
   ],
   providers: [
-    // Order matters: correlation must be established before anything logs or dedupes.
-    { provide: APP_INTERCEPTOR, useClass: CorrelationInterceptor },
-    { provide: APP_INTERCEPTOR, useClass: LoggingInterceptor },
-    { provide: APP_INTERCEPTOR, useClass: IdempotencyInterceptor },
+    ...RPC_CONTEXT_INTERCEPTORS,
+    {
+      provide: APP_PIPE,
+      useValue: new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
+    },
   ],
 })
-export class AppModule implements NestModule {
-  configure(consumer: MiddlewareConsumer): void {
-    consumer.apply(CorrelationMiddleware, IdempotencyMiddleware).forRoutes('*');
-  }
-}
+export class AppModule {}
