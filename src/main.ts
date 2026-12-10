@@ -12,10 +12,7 @@ async function bootstrap(): Promise<void> {
 
   const config = app.get(ConfigService);
   const serviceName = config.getOrThrow<string>('serviceName');
-  const logger = new StructuredLogger(
-    serviceName,
-    config.getOrThrow<LogLevel>('logLevel'),
-  );
+  const logger = new StructuredLogger(serviceName, config.getOrThrow<LogLevel>('logLevel'));
   app.useLogger(logger);
   app.use(correlationMiddleware);
 

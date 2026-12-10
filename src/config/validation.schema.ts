@@ -1,12 +1,8 @@
 import * as Joi from 'joi';
 
 export const validationSchema = Joi.object({
-  NODE_ENV: Joi.string()
-    .valid('development', 'test', 'production')
-    .default('development'),
-  LOG_LEVEL: Joi.string()
-    .valid('error', 'warn', 'log', 'debug', 'verbose')
-    .default('log'),
+  NODE_ENV: Joi.string().valid('development', 'test', 'production').default('development'),
+  LOG_LEVEL: Joi.string().valid('error', 'warn', 'log', 'debug', 'verbose').default('log'),
 
   HTTP_PORT: Joi.number().port().default(3002),
   TCP_HOST: Joi.string().hostname().default('127.0.0.1'),
@@ -36,18 +32,14 @@ export const validationSchema = Joi.object({
     .integer()
     .min(1_000)
     .default(24 * 60 * 60 * 1_000),
-  IDEMPOTENCY_SWEEP_INTERVAL_MS: Joi.number()
-    .integer()
-    .min(1_000)
-    .default(60_000),
+  IDEMPOTENCY_SWEEP_INTERVAL_MS: Joi.number().integer().min(1_000).default(60_000),
   IDEMPOTENCY_MAX_ENTRIES: Joi.number().integer().min(1).default(10_000),
 
   SHUTDOWN_GRACE_MS: Joi.number().integer().min(0).default(10_000),
 }).custom((value: Record<string, number>, helpers) => {
   if (value.RETRY_MAX_DELAY_MS < value.RETRY_INITIAL_DELAY_MS) {
     return helpers.error('any.invalid', {
-      message:
-        'RETRY_MAX_DELAY_MS must be greater than or equal to RETRY_INITIAL_DELAY_MS',
+      message: 'RETRY_MAX_DELAY_MS must be greater than or equal to RETRY_INITIAL_DELAY_MS',
     });
   }
   return value;
