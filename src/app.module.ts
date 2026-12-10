@@ -13,7 +13,7 @@ import { HealthModule } from './health/health.module';
       cache: true,
       load: [configuration],
       validationSchema,
-      validationOptions: { abortEarly: false, allowUnknown: true },
+      validationOptions: { libraryOptions: { abortEarly: false, allowUnknown: true } },
     }),
     HealthModule,
   ],
