@@ -1,13 +1,6 @@
 import { Logger } from '@nestjs/common';
-import {
-  MonoTypeOperatorFunction,
-  retry,
-  throwError,
-  timeout,
-  timer,
-  pipe,
-} from 'rxjs';
-import type { RetryConfig } from '../../config/configuration';
+import { MonoTypeOperatorFunction, retry, throwError, timeout, timer, pipe } from 'rxjs';
+import type { RetryConfig } from '../../config/configuration.js';
 
 const RETRYABLE_STATUS_CODES = new Set([408, 425, 429, 500, 502, 503, 504]);
 const RETRYABLE_ERROR_CODES = new Set([
@@ -52,12 +45,8 @@ export const isRetryableError = (error: unknown): boolean => {
 };
 
 /** Full jitter: spreads retries of simultaneously-failing callers instead of synchronising them. */
-export const computeBackoffDelay = (
-  attempt: number,
-  config: RetryConfig,
-): number => {
-  const exponential =
-    config.initialDelayMs * config.backoffMultiplier ** (attempt - 1);
+export const computeBackoffDelay = (attempt: number, config: RetryConfig): number => {
+  const exponential = config.initialDelayMs * config.backoffMultiplier ** (attempt - 1);
   const capped = Math.min(exponential, config.maxDelayMs);
   const jitter = capped * config.jitterRatio * Math.random();
   return Math.round(capped - capped * config.jitterRatio + jitter);
