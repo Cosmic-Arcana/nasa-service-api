@@ -6,7 +6,7 @@ import {
   HealthCheckService,
   MemoryHealthIndicator,
 } from '@nestjs/terminus';
-import { NASA_MESSAGE_PATTERNS } from '../common/messaging/message-patterns';
+import { NASA_MESSAGE_PATTERNS } from '../common/messaging/message-patterns.js';
 import { HealthCheckRpcDto } from '@cosmic-arcana/contracts';
 
 const HEAP_LIMIT_BYTES = 512 * 1024 * 1024;

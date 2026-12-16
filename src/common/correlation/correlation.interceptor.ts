@@ -1,9 +1,9 @@
 import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { Observable } from 'rxjs';
-import { isValidCorrelationId } from './correlation.constants';
-import { runWithCorrelationId } from './correlation.storage';
-import type { MessageEnvelope } from '../messaging/message-envelope';
+import { isValidCorrelationId } from './correlation.constants.js';
+import { runWithCorrelationId } from './correlation.storage.js';
+import type { MessageEnvelope } from '../messaging/message-envelope.js';
 
 /**
  * TCP counterpart to CorrelationMiddleware. Middleware never runs on the microservice
